@@ -72,6 +72,16 @@ async function main() {
     Persuasão: 5,
   };
 
+  const eldarinAcquired = new Set([
+    "Furtividade",
+    "Pontaria",
+    "Arcanismo",
+    "Natureza",
+    "Percepção",
+    "Sobrevivência",
+    "Adestramento",
+  ]);
+
   await prisma.character.create({
     data: {
       userId: eldarinUser.id,
@@ -79,6 +89,8 @@ async function main() {
       origin: "Bosque de Silvanor",
       class: "Guardião Druídico",
       race: "Elfo Silvestre",
+      description:
+        "Alto e de postura serena, Eldarin traz nos olhos o brilho âmbar das clareiras ao entardecer. Criado sob a copa milenar de Silvanor, jurou proteger o equilíbrio entre os antigos espíritos da mata e os reinos mortais, carregando consigo as marcas rúnicas de um pacto esquecido.",
       level: 5,
       hpCurrent: 68,
       hpMax: 84,
@@ -87,6 +99,7 @@ async function main() {
       secondaryResourceType: "MANA",
       movement: "10,5m",
       defense: 16,
+      goldCoins: 245,
       str: 12,
       agi: 17,
       vig: 14,
@@ -97,6 +110,7 @@ async function main() {
           name: skill.name,
           attribute: skill.attribute,
           value: eldarinSkills[skill.name] ?? 0,
+          acquired: eldarinAcquired.has(skill.name),
         })),
       },
       inventory: {
@@ -107,6 +121,7 @@ async function main() {
             description:
               "Entalhado em madeira viva com runas de vento gravadas em bronze envelhecido.",
             weight: 1.4,
+            rarity: "LENDARIO",
             order: 0,
           },
           {
@@ -114,6 +129,7 @@ async function main() {
             quantity: 20,
             description: "Flechas silenciosas com pontas forjadas em prata fosca.",
             weight: 0.05,
+            rarity: "INCOMUM",
             order: 1,
           },
           {
@@ -122,6 +138,7 @@ async function main() {
             description:
               "Foco arcano que emana um suave brilho esmeralda na presença de magia antiga.",
             weight: 1.8,
+            rarity: "RARO",
             order: 2,
           },
           {
@@ -130,6 +147,7 @@ async function main() {
             description:
               "Frasco de vidro âmbar que restaura 2d8+4 pontos de Vida ao beber.",
             weight: 0.3,
+            rarity: "COMUM",
             order: 3,
           },
           {
@@ -138,6 +156,7 @@ async function main() {
             description:
               "Tecido élfico que se camufla entre folhagens e reduz rastros na mata.",
             weight: 0.9,
+            rarity: "MITICO",
             order: 4,
           },
         ],
@@ -180,6 +199,8 @@ async function main() {
           {
             name: "Vinhas Aprisionadoras",
             category: "Druidismo",
+            spellLevel: "NIVEL_2",
+            iconName: "leaf",
             description:
               "Raízes espessas e cipós encantados irrompem do solo em uma área de 6 metros, enredando inimigos e dificultando sua movimentação.",
             manaCost: 8,
@@ -192,6 +213,8 @@ async function main() {
           {
             name: "Seta de Luz Esmeralda",
             category: "Evocação",
+            spellLevel: "NIVEL_4",
+            iconName: "sparkles",
             description:
               "Dispara um feixe concentrado de energia silvestre pura que atravessa a penumbra e ilumina o alvo com pólen dourado.",
             manaCost: 6,
@@ -204,6 +227,8 @@ async function main() {
           {
             name: "Bálsamo da Seiva Antiga",
             category: "Abjuração",
+            spellLevel: "NIVEL_3",
+            iconName: "heart",
             description:
               "Um aroma suave de cedro e orvalho envolve um aliado ferido, fechando cortes e dissipando venenos leves.",
             manaCost: 10,
@@ -216,6 +241,8 @@ async function main() {
           {
             name: "Véu dos Vaga-lumes",
             category: "Ilusão",
+            spellLevel: "NIVEL_6",
+            iconName: "feather",
             description:
               "Centenas de partículas luminosas dançam ao redor do conjurador, distorcendo sua silhueta e confundindo ataques inimigos.",
             manaCost: 12,
@@ -228,6 +255,8 @@ async function main() {
           {
             name: "Sussurro das Folhas",
             category: "Adivinhação",
+            spellLevel: "NIVEL_1",
+            iconName: "wind",
             description:
               "Escuta ecos de conversas e passos que atravessaram a floresta nas últimas doze horas, revelando rastros ocultos.",
             manaCost: 5,
@@ -236,6 +265,45 @@ async function main() {
             castingTime: "1 minuto (Ritual)",
             damageOrEffect:
               "Revela direção, quantidade aproximada e natureza de criaturas recentes",
+          },
+          {
+            name: "Eclipse da Raiz Profana",
+            category: "Necromancia",
+            spellLevel: "MAGIA_PROIBIDA",
+            iconName: "skull",
+            description:
+              "Desperta a seiva corrompida sob o solo antigo, drenando o calor de todas as criaturas num raio de 12 metros enquanto sombras escarlates envolvem o conjurador.",
+            manaCost: 22,
+            range: "12 metros",
+            duration: "3 turnos",
+            castingTime: "1 ação completa",
+            damageOrEffect:
+              "6d8 de dano necrótico; exige teste de Vigor para evitar corrupção arcana",
+          },
+        ],
+      },
+      traits: {
+        create: [
+          {
+            title: "Voz do Bosque Silencioso",
+            category: "Personalidade",
+            description:
+              "Fala em tom pausado e observa o vento antes de tomar decisões importantes. Raramente age por impulso.",
+            order: 0,
+          },
+          {
+            title: "Juramento da Árvore-Mãe",
+            category: "Vínculo",
+            description:
+              "Jamais permite que fogo profano ou corrupção abissal se espalhem por terras vivas sem intervir.",
+            order: 1,
+          },
+          {
+            title: "Cicatriz de Seiva Prateada",
+            category: "Aparência",
+            description:
+              "Uma fina linha luminosa percorre o antebraço esquerdo, brilhando suavemente quando conjura magias antigas.",
+            order: 2,
           },
         ],
       },
@@ -267,6 +335,15 @@ async function main() {
     Persuasão: 4,
   };
 
+  const bramAcquired = new Set([
+    "Atletismo",
+    "Luta",
+    "Fortitude",
+    "Intimidação",
+    "Percepção",
+    "Sobrevivência",
+  ]);
+
   await prisma.character.create({
     data: {
       userId: bramUser.id,
@@ -274,6 +351,8 @@ async function main() {
       origin: "Fortaleza da Raiz Antiga",
       class: "Sentinela Marcial",
       race: "Anão da Colina",
+      description:
+        "Veterano de barba trançada com anéis de bronze e ombros largos como troncos de carvalho. Bram marchou por décadas defendendo as estradas das colinas e acredita que nenhum escudo é mais firme que a lealdade entre companheiros.",
       level: 5,
       hpCurrent: 92,
       hpMax: 110,
@@ -282,6 +361,7 @@ async function main() {
       secondaryResourceType: "ABILITY_POINTS",
       movement: "7,5m",
       defense: 19,
+      goldCoins: 410,
       str: 18,
       agi: 12,
       vig: 18,
@@ -292,6 +372,7 @@ async function main() {
           name: skill.name,
           attribute: skill.attribute,
           value: bramSkills[skill.name] ?? 0,
+          acquired: bramAcquired.has(skill.name),
         })),
       },
       inventory: {
@@ -301,6 +382,7 @@ async function main() {
             quantity: 1,
             description: "Lâmina pesada de aço escurecido com cabo de carvalho petrificado.",
             weight: 3.2,
+            rarity: "ANCESTRAL",
             order: 0,
           },
           {
@@ -308,6 +390,7 @@ async function main() {
             quantity: 1,
             description: "Concede cobertura parcial contra projéteis e +2 de Defesa.",
             weight: 4.5,
+            rarity: "RARO",
             order: 1,
           },
           {
@@ -315,6 +398,7 @@ async function main() {
             quantity: 4,
             description: "Provisões resistentes para longas marchas na mata.",
             weight: 0.6,
+            rarity: "COMUM",
             order: 2,
           },
         ],
@@ -347,6 +431,24 @@ async function main() {
             cost: "Permanente",
             resourceCost: null,
             additionalInfo: "Traço ancestral dos anões da colina.",
+          },
+        ],
+      },
+      traits: {
+        create: [
+          {
+            title: "Teimosia de Pedra",
+            category: "Defeito",
+            description:
+              "Recusa-se a recuar mesmo quando cercado por inimigos em desvantagem numérica.",
+            order: 0,
+          },
+          {
+            title: "Orgulho dos Ferreiros",
+            category: "Origem",
+            description:
+              "Reconhece a qualidade de qualquer arma ou armadura apenas pelo som do metal.",
+            order: 1,
           },
         ],
       },

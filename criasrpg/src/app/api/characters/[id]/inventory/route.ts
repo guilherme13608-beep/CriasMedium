@@ -2,11 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireOwnedCharacter } from "@/lib/auth-server";
+import { itemRaritySchema } from "@/lib/validation";
 
 const createItemSchema = z.object({
   name: z.string().trim().min(1, "Informe o nome do item.").max(100),
   quantity: z.coerce.number().int().min(0).max(9999).default(1),
   description: z.string().trim().max(1000).default(""),
+  rarity: itemRaritySchema.default("COMUM"),
   weight: z
     .union([z.coerce.number().min(0).max(99999), z.null(), z.literal("")])
     .optional()
@@ -44,6 +46,7 @@ export async function POST(
           name: parsed.data.name,
           quantity: parsed.data.quantity,
           description: parsed.data.description,
+          rarity: parsed.data.rarity,
           weight: parsed.data.weight,
           order: (lastItem?.order ?? -1) + 1,
         },

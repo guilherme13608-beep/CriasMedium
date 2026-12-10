@@ -104,6 +104,7 @@ export async function POST(request: NextRequest) {
         inventory: { orderBy: { order: "asc" } },
         abilities: true,
         spells: true,
+        traits: { orderBy: [{ order: "asc" }, { createdAt: "asc" }] },
       },
     });
 

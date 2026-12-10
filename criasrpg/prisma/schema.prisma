@@ -31,6 +31,33 @@ enum AbilityType {
   SPECIAL
 }
 
+enum ItemRarity {
+  COMUM
+  INCOMUM
+  RARO
+  LENDARIO
+  MITICO
+  DIVINO
+  ANCESTRAL
+  RELIQUIA
+  INOMINAVEL
+  DESCONHECIDO
+}
+
+enum SpellLevel {
+  NIVEL_1
+  NIVEL_2
+  NIVEL_3
+  NIVEL_4
+  NIVEL_5
+  NIVEL_6
+  NIVEL_7
+  NIVEL_8
+  NIVEL_9
+  NIVEL_10
+  MAGIA_PROIBIDA
+}
+
 model User {
   id           String      @id @default(cuid())
   name         String
@@ -48,6 +75,8 @@ model Character {
   user                  User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
   name                  String
   avatarUrl             String?               @db.Text
+  profileImageUrl       String?               @db.Text
+  description           String                @default("") @db.Text
   origin                String                @default("Floresta Ancestral")
   class                 String                @default("Guardião Silvestre")
   race                  String                @default("Elfo da Mata")
@@ -59,6 +88,7 @@ model Character {
   secondaryResourceType SecondaryResourceType @default(MANA)
   movement              String                @default("9m")
   defense               Int                   @default(12)
+  goldCoins             Int                   @default(0)
   str                   Int                   @default(10)
   agi                   Int                   @default(10)
   vig                   Int                   @default(10)
@@ -70,6 +100,7 @@ model Character {
   inventory             InventoryItem[]
   abilities             Ability[]
   spells                Spell[]
+  traits                CharacterTrait[]
 
   @@index([userId])
 }
@@ -81,20 +112,22 @@ model Skill {
   name        String
   attribute   Attribute
   value       Int       @default(0)
+  acquired    Boolean   @default(false)
 
   @@unique([characterId, name])
   @@index([characterId])
 }
 
 model InventoryItem {
-  id          String    @id @default(cuid())
+  id          String     @id @default(cuid())
   characterId String
-  character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  character   Character  @relation(fields: [characterId], references: [id], onDelete: Cascade)
   name        String
-  quantity    Int       @default(1)
-  description String    @default("")
+  quantity    Int        @default(1)
+  description String     @default("")
   weight      Float?
-  order       Int       @default(0)
+  rarity      ItemRarity @default(COMUM)
+  order       Int        @default(0)
 
   @@index([characterId, order])
 }
@@ -114,17 +147,33 @@ model Ability {
 }
 
 model Spell {
-  id             String    @id @default(cuid())
+  id             String     @id @default(cuid())
   characterId    String
-  character      Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  character      Character  @relation(fields: [characterId], references: [id], onDelete: Cascade)
   name           String
   category       String
-  description    String    @default("")
-  manaCost       Int       @default(1)
-  range          String    @default("9 metros")
-  duration       String    @default("Instantânea")
-  castingTime    String    @default("1 ação")
+  spellLevel     SpellLevel @default(NIVEL_1)
+  iconName       String?
+  iconImageUrl   String?    @db.Text
+  description    String     @default("")
+  manaCost       Int        @default(1)
+  range          String     @default("9 metros")
+  duration       String     @default("Instantânea")
+  castingTime    String     @default("1 ação")
   damageOrEffect String?
 
   @@index([characterId])
+}
+
+model CharacterTrait {
+  id          String    @id @default(cuid())
+  characterId String
+  character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  title       String
+  category    String    @default("Personalidade")
+  description String    @default("") @db.Text
+  order       Int       @default(0)
+  createdAt   DateTime  @default(now())
+
+  @@index([characterId, order])
 }

@@ -10,6 +10,7 @@ const updateCharacterSchema = z.object({
   origin: z.string().trim().max(80).optional(),
   class: z.string().trim().max(80).optional(),
   race: z.string().trim().max(80).optional(),
+  description: z.string().max(10000).optional(),
   level: z.coerce.number().int().min(1).max(99).optional(),
   hpCurrent: z.coerce.number().int().min(0).max(99999).optional(),
   hpMax: z.coerce.number().int().min(1).max(99999).optional(),
@@ -18,6 +19,7 @@ const updateCharacterSchema = z.object({
   secondaryResourceType: z.enum(["MANA", "ABILITY_POINTS"]).optional(),
   movement: z.string().trim().max(40).optional(),
   defense: z.coerce.number().int().min(0).max(999).optional(),
+  goldCoins: z.coerce.number().int().min(0).max(999999999).optional(),
   str: z.coerce.number().int().min(-20).max(99).optional(),
   agi: z.coerce.number().int().min(-20).max(99).optional(),
   vig: z.coerce.number().int().min(-20).max(99).optional(),
@@ -40,6 +42,7 @@ export async function GET(
       inventory: { orderBy: { order: "asc" } },
       abilities: { orderBy: { name: "asc" } },
       spells: { orderBy: { name: "asc" } },
+      traits: { orderBy: [{ order: "asc" }, { createdAt: "asc" }] },
     },
   });
 

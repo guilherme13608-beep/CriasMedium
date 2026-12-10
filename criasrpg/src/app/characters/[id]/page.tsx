@@ -28,6 +28,7 @@ export default async function CharacterSheetPage({
       inventory: { orderBy: { order: "asc" } },
       abilities: { orderBy: { name: "asc" } },
       spells: { orderBy: { name: "asc" } },
+      traits: { orderBy: [{ order: "asc" }, { createdAt: "asc" }] },
     },
   });
 
@@ -47,6 +48,7 @@ export default async function CharacterSheetPage({
         name: s.name,
         attribute: s.attribute,
         value: 0,
+        acquired: false,
       })),
     });
 
@@ -58,6 +60,7 @@ export default async function CharacterSheetPage({
         inventory: { orderBy: { order: "asc" } },
         abilities: { orderBy: { name: "asc" } },
         spells: { orderBy: { name: "asc" } },
+        traits: { orderBy: [{ order: "asc" }, { createdAt: "asc" }] },
       },
     });
   }
@@ -74,6 +77,8 @@ export default async function CharacterSheetPage({
     userId: character.userId,
     name: character.name,
     avatarUrl: character.avatarUrl,
+    profileImageUrl: character.profileImageUrl,
+    description: character.description,
     origin: character.origin,
     class: character.class,
     race: character.race,
@@ -85,6 +90,7 @@ export default async function CharacterSheetPage({
     secondaryResourceType: character.secondaryResourceType,
     movement: character.movement,
     defense: character.defense,
+    goldCoins: character.goldCoins,
     str: character.str,
     agi: character.agi,
     vig: character.vig,
@@ -96,6 +102,10 @@ export default async function CharacterSheetPage({
     inventory: character.inventory,
     abilities: character.abilities,
     spells: character.spells,
+    traits: character.traits.map((t) => ({
+      ...t,
+      createdAt: t.createdAt.toISOString(),
+    })),
   };
 
   return (

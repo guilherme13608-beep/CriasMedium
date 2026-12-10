@@ -2,10 +2,26 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireOwnedCharacter } from "@/lib/auth-server";
+import { createImageUrlSchema, spellLevelSchema } from "@/lib/validation";
 
 const updateSpellSchema = z.object({
   name: z.string().trim().min(1).max(100).optional(),
   category: z.string().trim().min(1).max(60).optional(),
+  spellLevel: spellLevelSchema.optional(),
+  iconName: z
+    .string()
+    .trim()
+    .max(50)
+    .optional()
+    .nullable()
+    .transform((v) =>
+      v === undefined ? undefined : v && v.length > 0 ? v : null
+    ),
+  iconImageUrl: createImageUrlSchema(450_000)
+    .optional()
+    .transform((v) =>
+      v === undefined ? undefined : v && v.length > 0 ? v : null
+    ),
   description: z.string().trim().max(3000).optional(),
   manaCost: z.coerce.number().int().min(0).max(9999).optional(),
   range: z.string().trim().max(80).optional(),
@@ -17,7 +33,9 @@ const updateSpellSchema = z.object({
     .max(500)
     .optional()
     .nullable()
-    .transform((v) => (v === undefined ? undefined : v && v.length > 0 ? v : null)),
+    .transform((v) =>
+      v === undefined ? undefined : v && v.length > 0 ? v : null
+    ),
 });
 
 export async function PATCH(

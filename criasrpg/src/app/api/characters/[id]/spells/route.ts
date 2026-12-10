@@ -2,10 +2,22 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireOwnedCharacter } from "@/lib/auth-server";
+import { createImageUrlSchema, spellLevelSchema } from "@/lib/validation";
 
 const createSpellSchema = z.object({
   name: z.string().trim().min(1, "Informe o nome da magia.").max(100),
   category: z.string().trim().min(1, "Informe a escola ou categoria.").max(60),
+  spellLevel: spellLevelSchema.default("NIVEL_1"),
+  iconName: z
+    .string()
+    .trim()
+    .max(50)
+    .optional()
+    .nullable()
+    .transform((v) => (v && v.length > 0 ? v : null)),
+  iconImageUrl: createImageUrlSchema(450_000)
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : null)),
   description: z.string().trim().max(3000).default(""),
   manaCost: z.coerce.number().int().min(0).max(9999).default(1),
   range: z.string().trim().max(80).default("9 metros"),
@@ -44,6 +56,9 @@ export async function POST(
           characterId: id,
           name: parsed.data.name,
           category: parsed.data.category,
+          spellLevel: parsed.data.spellLevel,
+          iconName: parsed.data.iconName,
+          iconImageUrl: parsed.data.iconImageUrl,
           description: parsed.data.description,
           manaCost: parsed.data.manaCost,
           range: parsed.data.range || "9 metros",

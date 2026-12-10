@@ -2,11 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireOwnedCharacter } from "@/lib/auth-server";
+import { itemRaritySchema } from "@/lib/validation";
 
 const updateItemSchema = z.object({
   name: z.string().trim().min(1).max(100).optional(),
   quantity: z.coerce.number().int().min(0).max(9999).optional(),
   description: z.string().trim().max(1000).optional(),
+  rarity: itemRaritySchema.optional(),
   weight: z
     .union([z.coerce.number().min(0).max(99999), z.null(), z.literal("")])
     .optional()

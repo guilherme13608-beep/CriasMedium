@@ -3,20 +3,29 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import useSWR from "swr";
-import { Backpack, BookOpenCheck, Flame, Sparkles } from "lucide-react";
+import {
+  Backpack,
+  BookOpenCheck,
+  Flame,
+  Sparkles,
+  UserRound,
+} from "lucide-react";
 import type {
   AbilityDTO,
   AbilityTypeKey,
   CharacterFullDTO,
   InventoryItemDTO,
+  ItemRarityKey,
   SaveStatus,
   SpellDTO,
+  SpellLevelKey,
   ToastMessage,
   UserRole,
 } from "@/types/rpg";
 import { Header } from "@/components/Header";
 import { AttributesSidebar } from "@/components/AttributesSidebar";
 import { ResourceBars } from "@/components/ResourceBars";
+import { CharacterProfileTab } from "@/components/CharacterProfileTab";
 import { SkillsTab } from "@/components/SkillsTab";
 import { InventoryTab } from "@/components/InventoryTab";
 import { AbilitiesTab } from "@/components/AbilitiesTab";
@@ -25,7 +34,7 @@ import { ToastContainer } from "@/components/ToastContainer";
 import { PortraitModal } from "@/components/PortraitModal";
 import { CornerFiligree } from "@/components/RuneOrnaments";
 
-type TabId = "skills" | "inventory" | "abilities" | "spells";
+type TabId = "character" | "skills" | "inventory" | "abilities" | "spells";
 
 interface CharacterSheetClientProps {
   initialCharacter: CharacterFullDTO;
@@ -39,6 +48,7 @@ const EDITABLE_CHAR_FIELDS = new Set<keyof CharacterFullDTO>([
   "origin",
   "class",
   "race",
+  "description",
   "level",
   "hpCurrent",
   "hpMax",
@@ -47,6 +57,7 @@ const EDITABLE_CHAR_FIELDS = new Set<keyof CharacterFullDTO>([
   "secondaryResourceType",
   "movement",
   "defense",
+  "goldCoins",
   "str",
   "agi",
   "vig",
@@ -350,6 +361,179 @@ export function CharacterSheetClient({
     [beginRequest, character.id, endRequest, pushToast]
   );
 
+  const handleSkillToggleAcquired = useCallback(
+    async (skillId: string, acquired: boolean) => {
+      const previousSkills = character.skills;
+      setCharacter((prev) => ({
+        ...prev,
+        skills: prev.skills.map((s) =>
+          s.id === skillId ? { ...s, acquired } : s
+        ),
+      }));
+
+      beginRequest();
+      try {
+        const response = await fetch(
+          `/api/characters/${character.id}/skills/${skillId}`,
+          {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ acquired }),
+          }
+        );
+        if (!response.ok) throw new Error();
+        const json = await response.json();
+        endRequest(true, json.updatedAt);
+      } catch {
+        setCharacter((prev) => ({ ...prev, skills: previousSkills }));
+        endRequest(false);
+        pushToast("Não foi possível atualizar o status da perícia", "error");
+      }
+    },
+    [beginRequest, character.id, character.skills, endRequest, pushToast]
+  );
+
+  const handleSaveProfileImage = useCallback(
+    async (profileImageUrl: string | null) => {
+      const previous = character.profileImageUrl;
+      setCharacter((prev) => ({ ...prev, profileImageUrl }));
+      beginRequest();
+      try {
+        const response = await fetch(
+          `/api/characters/${character.id}/profile-image`,
+          {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ profileImageUrl }),
+          }
+        );
+        if (!response.ok) {
+          throw new Error("Falha ao atualizar ilustração");
+        }
+        const json = await response.json();
+        setCharacter((prev) => ({
+          ...prev,
+          profileImageUrl: json.profileImageUrl,
+        }));
+        endRequest(true, json.updatedAt);
+        pushToast(
+          profileImageUrl
+            ? "Ilustração do personagem atualizada!"
+            : "Ilustração removida",
+          "success"
+        );
+      } catch (err) {
+        setCharacter((prev) => ({ ...prev, profileImageUrl: previous }));
+        endRequest(false);
+        pushToast("Erro ao salvar ilustração", "error");
+        throw err;
+      }
+    },
+    [beginRequest, character.id, character.profileImageUrl, endRequest, pushToast]
+  );
+
+  // CRUD Traços do Personagem
+  const handleAddTrait = useCallback(
+    async (data: {
+      title: string;
+      category: string;
+      description: string;
+    }) => {
+      beginRequest();
+      try {
+        const response = await fetch(`/api/characters/${character.id}/traits`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+        if (!response.ok) throw new Error();
+        const json = await response.json();
+        setCharacter((prev) => ({
+          ...prev,
+          traits: [...prev.traits, json.trait],
+        }));
+        endRequest(true, json.updatedAt);
+        pushToast("Traço adicionado ao personagem", "success", data.title);
+      } catch {
+        endRequest(false);
+        pushToast("Erro ao adicionar traço", "error");
+      }
+    },
+    [beginRequest, character.id, endRequest, pushToast]
+  );
+
+  const handleUpdateTrait = useCallback(
+    async (
+      traitId: string,
+      data: Partial<{
+        title: string;
+        category: string;
+        description: string;
+      }>
+    ) => {
+      const previous = character.traits;
+      setCharacter((prev) => ({
+        ...prev,
+        traits: prev.traits.map((tr) =>
+          tr.id === traitId ? { ...tr, ...data } : tr
+        ),
+      }));
+
+      beginRequest();
+      try {
+        const response = await fetch(
+          `/api/characters/${character.id}/traits/${traitId}`,
+          {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+          }
+        );
+        if (!response.ok) throw new Error();
+        const json = await response.json();
+        setCharacter((prev) => ({
+          ...prev,
+          traits: prev.traits.map((tr) =>
+            tr.id === traitId ? json.trait : tr
+          ),
+        }));
+        endRequest(true, json.updatedAt);
+      } catch {
+        setCharacter((prev) => ({ ...prev, traits: previous }));
+        endRequest(false);
+        pushToast("Erro ao atualizar traço", "error");
+      }
+    },
+    [beginRequest, character.id, character.traits, endRequest, pushToast]
+  );
+
+  const handleDeleteTrait = useCallback(
+    async (traitId: string) => {
+      const previous = character.traits;
+      setCharacter((prev) => ({
+        ...prev,
+        traits: prev.traits.filter((tr) => tr.id !== traitId),
+      }));
+
+      beginRequest();
+      try {
+        const response = await fetch(
+          `/api/characters/${character.id}/traits/${traitId}`,
+          { method: "DELETE" }
+        );
+        if (!response.ok) throw new Error();
+        const json = await response.json();
+        endRequest(true, json.updatedAt);
+        pushToast("Traço removido", "success");
+      } catch {
+        setCharacter((prev) => ({ ...prev, traits: previous }));
+        endRequest(false);
+        pushToast("Erro ao remover traço", "error");
+      }
+    },
+    [beginRequest, character.id, character.traits, endRequest, pushToast]
+  );
+
   // CRUD Inventário
   const handleAddItem = useCallback(
     async (data: {
@@ -357,6 +541,7 @@ export function CharacterSheetClient({
       quantity: number;
       description: string;
       weight: number | null;
+      rarity: ItemRarityKey;
     }) => {
       beginRequest();
       try {
@@ -392,6 +577,7 @@ export function CharacterSheetClient({
         quantity: number;
         description: string;
         weight: number | null;
+        rarity: ItemRarityKey;
       }>
     ) => {
       const previous = character.inventory;
@@ -684,6 +870,9 @@ export function CharacterSheetClient({
     async (data: {
       name: string;
       category: string;
+      spellLevel: SpellLevelKey;
+      iconName: string | null;
+      iconImageUrl: string | null;
       description: string;
       manaCost: number;
       range: string;
@@ -720,6 +909,9 @@ export function CharacterSheetClient({
       data: Partial<{
         name: string;
         category: string;
+        spellLevel: SpellLevelKey;
+        iconName: string | null;
+        iconImageUrl: string | null;
         description: string;
         manaCost: number;
         range: string;
@@ -884,6 +1076,12 @@ export function CharacterSheetClient({
     count: number;
   }[] = [
     {
+      id: "character",
+      label: "Personagem",
+      icon: UserRound,
+      count: character.traits.length,
+    },
+    {
       id: "skills",
       label: "Perícias",
       icon: BookOpenCheck,
@@ -988,16 +1186,33 @@ export function CharacterSheetClient({
             >
               <CornerFiligree />
 
+              {activeTab === "character" && (
+                <CharacterProfileTab
+                  character={character}
+                  onDescriptionChange={(val) =>
+                    handleFieldChange("description", val)
+                  }
+                  onSaveProfileImage={handleSaveProfileImage}
+                  onAddTrait={handleAddTrait}
+                  onUpdateTrait={handleUpdateTrait}
+                  onDeleteTrait={handleDeleteTrait}
+                />
+              )}
+
               {activeTab === "skills" && (
                 <SkillsTab
                   character={character}
                   onSkillChange={handleSkillChange}
+                  onSkillToggleAcquired={handleSkillToggleAcquired}
                 />
               )}
 
               {activeTab === "inventory" && (
                 <InventoryTab
                   items={character.inventory}
+                  goldCoins={character.goldCoins}
+                  strength={character.str}
+                  onGoldChange={(val) => handleFieldChange("goldCoins", val)}
                   onAddItem={handleAddItem}
                   onUpdateItem={handleUpdateItem}
                   onDeleteItem={handleDeleteItem}
