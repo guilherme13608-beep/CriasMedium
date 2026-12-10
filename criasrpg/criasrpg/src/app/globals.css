@@ -1,0 +1,313 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html,
+  body {
+    min-height: 100%;
+    background-color: #0a1610;
+    color: #e8e2d5;
+    font-feature-settings: "kern" 1, "liga" 1;
+  }
+
+  /* Barra de rolagem estilizada de pergaminho/madeira */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #0c1711;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #3d3324;
+    border-radius: 999px;
+    border: 1px solid #8c734b55;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #5c4a2e;
+  }
+
+  /* Remover setas padrão de inputs numéricos para visual limpo de ficha */
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+}
+
+@layer components {
+  .grimoire-panel {
+    @apply relative rounded-xl border border-[#8c734b]/55 bg-[#161f1a]/90 shadow-grimoire backdrop-blur-md;
+    background-image:
+      radial-gradient(ellipse at top left, rgba(197, 160, 89, 0.06), transparent 55%),
+      linear-gradient(180deg, rgba(28, 39, 32, 0.45) 0%, rgba(16, 23, 19, 0.72) 100%);
+  }
+
+  .parchment-scroll {
+    @apply relative rounded-xl border border-[#8c734b]/60 bg-[#1c1914]/[0.92] shadow-grimoire backdrop-blur-md transition-all duration-200;
+    background-image:
+      radial-gradient(circle at top right, rgba(212, 175, 55, 0.08), transparent 50%),
+      linear-gradient(160deg, rgba(35, 30, 22, 0.65) 0%, rgba(20, 22, 18, 0.88) 100%);
+  }
+
+  .grimoire-input {
+    @apply w-full rounded-lg border border-[#8c734b]/45 bg-[#0d1712]/80 px-3 py-2 text-[#e8e2d5] placeholder-[#8c8270]/70 transition-colors focus:border-[#d4af37] focus:bg-[#101e17] focus:outline-none focus:ring-1 focus:ring-[#d4af37]/40;
+  }
+
+  .grimoire-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-[#c5a059]/80 bg-gradient-to-b from-[#3d523c] to-[#223628] px-4 py-2 font-display text-sm font-semibold tracking-wide text-[#f4ead5] shadow-md transition-all hover:border-[#d4af37] hover:from-[#4a6548] hover:to-[#2a4231] hover:shadow-bronze-glow active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .grimoire-btn-gold {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-[#d4af37]/80 bg-gradient-to-b from-[#8c6d32] to-[#5e461d] px-4 py-2 font-display text-sm font-semibold tracking-wide text-[#faf3e3] shadow-md transition-all hover:border-[#f0cf6b] hover:from-[#a3803c] hover:to-[#705524] hover:shadow-bronze-glow active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .grimoire-btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-[#8c734b]/40 bg-[#121c16]/70 px-3 py-1.5 text-sm text-[#e8e2d5] transition-all hover:border-[#c5a059]/75 hover:bg-[#1c2b22] hover:text-[#f5ebd6];
+  }
+}
+
+/* Animações suaves para partículas da floresta encantada e brilho arcano */
+@keyframes firefly-float {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.85);
+    opacity: 0.15;
+  }
+  25% {
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(18px, -28px, 0) scale(1.15);
+    opacity: 0.45;
+  }
+  75% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate3d(-12px, -52px, 0) scale(0.85);
+    opacity: 0.12;
+  }
+}
+
+@keyframes canopy-sway {
+  0%,
+  100% {
+    opacity: 0.16;
+    transform: translateX(0) rotate(-14deg);
+  }
+  50% {
+    opacity: 0.26;
+    transform: translateX(14px) rotate(-12deg);
+  }
+}
+
+@keyframes mana-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55);
+  }
+  60% {
+    box-shadow: 0 0 22px 6px rgba(56, 189, 248, 0.32);
+  }
+  100% {
+    box-shadow: 0 0 14px rgba(42, 132, 180, 0.4);
+  }
+}
+
+@keyframes amber-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(217, 162, 59, 0.62);
+  }
+  60% {
+    box-shadow: 0 0 22px 6px rgba(217, 162, 59, 0.35);
+  }
+  100% {
+    box-shadow: 0 0 14px rgba(180, 120, 30, 0.4);
+  }
+}
+
+/* Animações de raridade elevada e círculos arcanos supremos */
+@keyframes mythic-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 22px -4px rgba(168, 85, 247, 0.36);
+  }
+  50% {
+    box-shadow: 0 0 30px -2px rgba(192, 132, 252, 0.56);
+  }
+}
+
+@keyframes divine-aura {
+  0%,
+  100% {
+    box-shadow:
+      0 0 24px -3px rgba(253, 224, 71, 0.34),
+      inset 0 0 18px -10px rgba(254, 249, 195, 0.25);
+  }
+  50% {
+    box-shadow:
+      0 0 34px -2px rgba(254, 240, 138, 0.58),
+      inset 0 0 24px -8px rgba(254, 249, 195, 0.42);
+  }
+}
+
+@keyframes ancestral-ember {
+  0%,
+  100% {
+    box-shadow: 0 0 24px -4px rgba(249, 115, 22, 0.36);
+  }
+  50% {
+    box-shadow: 0 0 34px -2px rgba(244, 63, 94, 0.52);
+  }
+}
+
+@keyframes relic-shimmer {
+  0%,
+  100% {
+    box-shadow:
+      0 0 26px -3px rgba(45, 212, 191, 0.38),
+      inset 0 1px 0 0 rgba(250, 204, 21, 0.35);
+  }
+  50% {
+    box-shadow:
+      0 0 36px -2px rgba(250, 204, 21, 0.48),
+      inset 0 1px 0 0 rgba(45, 212, 191, 0.5);
+  }
+}
+
+@keyframes eldritch-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 26px -2px rgba(225, 29, 72, 0.46),
+      inset 0 0 22px -8px rgba(126, 34, 206, 0.4);
+  }
+  50% {
+    box-shadow:
+      0 0 38px 0px rgba(190, 18, 60, 0.72),
+      inset 0 0 30px -6px rgba(225, 29, 72, 0.55);
+  }
+}
+
+@keyframes unknown-void-shift {
+  0%,
+  100% {
+    box-shadow:
+      0 0 28px -2px rgba(34, 211, 238, 0.48),
+      inset 0 0 20px -8px rgba(217, 70, 239, 0.45);
+    border-color: rgba(103, 232, 249, 0.8);
+  }
+  33% {
+    box-shadow:
+      0 0 36px 0px rgba(217, 70, 239, 0.62),
+      inset 0 0 26px -6px rgba(34, 211, 238, 0.48);
+    border-color: rgba(232, 121, 249, 0.88);
+  }
+  66% {
+    box-shadow:
+      0 0 30px -1px rgba(248, 250, 252, 0.42),
+      inset 0 0 22px -6px rgba(168, 85, 247, 0.5);
+    border-color: rgba(226, 232, 240, 0.82);
+  }
+}
+
+@keyframes unknown-glitch-text {
+  0%,
+  92%,
+  100% {
+    text-shadow: 0 0 8px rgba(34, 211, 238, 0.65);
+    transform: translateX(0);
+  }
+  94% {
+    text-shadow:
+      -1px 0 rgba(217, 70, 239, 0.9),
+      1px 0 rgba(34, 211, 238, 0.9);
+    transform: translateX(-0.5px);
+  }
+  97% {
+    text-shadow:
+      1px 0 rgba(217, 70, 239, 0.9),
+      -1px 0 rgba(34, 211, 238, 0.9);
+    transform: translateX(0.5px);
+  }
+}
+
+@keyframes apotheosis-halo {
+  0%,
+  100% {
+    box-shadow:
+      0 0 28px -2px rgba(250, 204, 21, 0.44),
+      0 0 14px -4px rgba(168, 85, 247, 0.45);
+  }
+  50% {
+    box-shadow:
+      0 0 40px 0px rgba(250, 204, 21, 0.68),
+      0 0 20px -2px rgba(56, 189, 248, 0.5);
+  }
+}
+
+.animate-firefly {
+  animation-name: firefly-float;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+.animate-canopy-beam {
+  animation: canopy-sway 14s ease-in-out infinite;
+}
+
+.animate-mana-pulse {
+  animation: mana-pulse 0.85s ease-out;
+}
+
+.animate-amber-pulse {
+  animation: amber-pulse 0.85s ease-out;
+}
+
+.rarity-mythic-card {
+  animation: mythic-glow 4.5s ease-in-out infinite;
+}
+
+.rarity-divine-card {
+  animation: divine-aura 4s ease-in-out infinite;
+}
+
+.rarity-ancestral-card {
+  animation: ancestral-ember 4.2s ease-in-out infinite;
+}
+
+.rarity-relic-card {
+  animation: relic-shimmer 4.8s ease-in-out infinite;
+}
+
+.rarity-eldritch-card {
+  animation: eldritch-pulse 3.2s ease-in-out infinite;
+}
+
+.rarity-unknown-card {
+  animation: unknown-void-shift 4.2s ease-in-out infinite;
+}
+
+.rarity-unknown-badge {
+  animation: unknown-glitch-text 3.5s steps(2, end) infinite;
+}
+
+.spell-tier-apotheosis {
+  animation: apotheosis-halo 3.8s ease-in-out infinite;
+}
+
+.spell-tier-forbidden {
+  animation: eldritch-pulse 3s ease-in-out infinite;
+}
